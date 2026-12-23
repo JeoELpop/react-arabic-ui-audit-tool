@@ -16,7 +16,7 @@ export function EditorPanel({html,onChange}:Props){
   <textarea dir="ltr" lang="en" value={html} maxLength={MAX_CHARS}
    onChange={e=>onChange(e.target.value)}
    placeholder='<div dir="rtl">مرحباً…</div>' spellCheck={false} aria-label="HTML input"
-   className="w-full min-h-[26rem] lg:min-h-[32rem] resize-y mt-4 rounded-control border border-border bg-code text-text p-4 font-mono text-small leading-6 focus:outline-none focus:ring-2 focus:ring-accent"/>
+   className="w-full min-h-[26rem] lg:min-h-[32rem] resize-y mt-4 rounded-control border border-border bg-code text-text p-4 font-mono text-small leading-6 focus:outline-none focus:ring-2 focus:ring-accent transition-shadow duration-200"/>
   <div className={`flex justify-between text-small mt-2 ${near?'text-warning':'text-muted'}`} dir="ltr">
    <span>{lines.toLocaleString()} lines</span>
    <span>{html.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} chars</span>

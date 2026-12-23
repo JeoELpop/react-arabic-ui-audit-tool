@@ -1,2 +1,3 @@
 @import "../design-system/theme.css";
+@import "../design-system/animations.css";
 @layer base { body { @apply m-0 bg-bg text-text font-sans; } }
