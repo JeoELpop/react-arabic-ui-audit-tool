@@ -16,7 +16,10 @@ Paste or upload HTML, React JSX/TSX, CSS/Tailwind files (multiple, drag & drop) 
 - Mixed numeral systems (123 vs ١٢٣) and directional icons that should mirror in RTL
 
 Each finding is scored (error / warning / info), explained in Arabic and English with a concrete fix,
-and exportable as a Markdown report. A sandboxed live preview renders your markup as you type.
+and exportable as a Markdown report. A sandboxed live preview renders HTML, React JSX/TSX
+(transpiled in-browser with Sucrase, inline styles and common Tailwind utilities, sample props
+for components) and CSS (applied to a sample Arabic UI) inside a CSP-locked iframe with no
+network or parent-page access.
 
 ## Run locally
 

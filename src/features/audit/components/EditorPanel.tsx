@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { Button, Panel, PanelHeader, SectionTitle, SubTitle } from '../../../components/ui';
+import { Button, Panel, PanelHeader, SectionTitle } from '../../../components/ui';
+import { PreviewPanel } from './PreviewPanel';
 import { SAMPLE_BAD, SAMPLE_CSS_BAD, SAMPLE_CSS_GOOD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from '../samples';
 import { detectKind, type SourceFile } from '../types';
 export const MAX_CHARS = 200_000;
@@ -61,9 +62,6 @@ export function EditorPanel({html,onChange,files,onFiles}:Props){
    <span>{html.length.toLocaleString()} / {MAX_CHARS.toLocaleString()} chars</span>
   </div>
   {notice&&<p role="status" className="text-small text-warning mt-2">{notice}</p>}
-  <SubTitle>معاينة حية (HTML فقط)</SubTitle>
-  {!files.length&&kind==='html'
-   ?<iframe title="preview" sandbox="" srcDoc={html} className="w-full h-56 border border-border rounded-control bg-white"/>
-   :<p className="text-small text-muted border border-border rounded-control p-4">المعاينة للـHTML الملصوق بس — كود React/CSS بيتفحص من غير معاينة.</p>}
+  <PreviewPanel html={html} kind={kind} files={files}/>
  </Panel>;
 }
