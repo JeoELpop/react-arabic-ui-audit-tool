@@ -4,6 +4,8 @@ Paste or upload HTML, React JSX/TSX, CSS/Tailwind files (multiple, drag & drop) 
 
 **[العربية](#العربية)** · Built with React 19 + TypeScript + Vite + Tailwind CSS.
 
+Live demo: https://react-arabic-ui-audit-tool.vercel.app
+
 ## What it checks
 
 - Missing `lang="ar"` / `dir="rtl"` on documents and fragments
@@ -15,11 +17,19 @@ Paste or upload HTML, React JSX/TSX, CSS/Tailwind files (multiple, drag & drop) 
 - Tailwind physical classes (`ml-`, `text-left`, `space-x` without `rtl:space-x-reverse`, `tracking-*`), JSX `class`/`for` instead of `className`/`htmlFor`, physical inline styles
 - Mixed numeral systems (123 vs ١٢٣) and directional icons that should mirror in RTL
 
-Each finding is scored (error / warning / info), explained in Arabic and English with a concrete fix,
-and exportable as a Markdown report. A sandboxed live preview renders HTML, React JSX/TSX
+Each finding is scored (error / warning / info), explained in Arabic and English with a concrete fix.
+Copy the report, export JSON or Markdown, or print it to PDF. The score is a heuristic aid, not a WCAG
+conformance certificate. A sandboxed live preview renders HTML, React JSX/TSX
 (transpiled in-browser with Sucrase, inline styles and common Tailwind utilities, sample props
 for components) and CSS (applied to a sample Arabic UI) inside a CSP-locked iframe with no
 network or parent-page access.
+
+## Privacy, uploads, and history
+
+- Pasted and uploaded source is analyzed in the browser; the live preview is isolated in a sandboxed iframe whose Content Security Policy blocks network access and access to the parent page.
+- Upload `.html`, `.htm`, `.jsx`, `.tsx`, `.js`, `.ts`, `.css`, or `.scss` files. Up to 50 supported files are accepted; files over 1,000,000 bytes, binary/control data, and invalid UTF-8 are rejected. Content is capped at 200,000 characters per file.
+- Local history is saved only when you choose **Save locally** and stays in this browser's local storage. It holds up to 8 entries and 1,200,000 serialized characters. When full, a new save is rejected rather than deleting older entries; delete an entry to make room. Entries can be restored or deleted in the app.
+- The audit score is heuristic guidance, not proof of WCAG compliance.
 
 ## Run locally
 

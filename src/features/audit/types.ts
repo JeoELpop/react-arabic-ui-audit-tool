@@ -1,7 +1,8 @@
 export type Severity='error'|'warning'|'info';
 export type SourceKind='html'|'jsx'|'css'|'unknown';
 export interface SourceFile{name:string;content:string;kind:SourceKind}
-export interface Issue{id:string;severity:Severity;title:string;titleAr:string;detail:string;fix:string;snippet?:string;file?:string}
+export interface IssueExample{before:string;after:string;language?:'html'|'css'|'jsx'}
+export interface Issue{id:string;severity:Severity;title:string;titleAr:string;detail:string;fix:string;snippet?:string;file?:string;example?:IssueExample}
 export interface AuditStats{arabicChars:number;latinChars:number;elements:number;images:number;inputs:number;buttons:number;files:number}
 export interface AuditResult{score:number;issues:Issue[];stats:AuditStats}
 export function detectKind(name:string,content=''):SourceKind{

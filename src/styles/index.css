@@ -1,3 +1,15 @@
 @import "../design-system/theme.css";
 @import "../design-system/animations.css";
 @layer base { body { @apply m-0 bg-bg text-text font-sans; } }
+.print-only { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #111827 !important; }
+  body * { visibility: hidden !important; }
+  .print-report, .print-report * { visibility: visible !important; color: #111827 !important; box-shadow: none !important; }
+  .print-report { position: absolute; inset: 0; width: 100%; }
+  .print-report .bg-surface, .print-report .bg-surface-muted, .print-report .bg-code { background: #fff !important; }
+  .print-report pre, .print-report code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}
