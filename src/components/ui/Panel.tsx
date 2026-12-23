@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
 export const Panel=({children}:{children:ReactNode})=>
- <section className="bg-surface border border-border rounded-panel p-4">{children}</section>;
+ <section className="bg-surface border border-border rounded-panel p-5 sm:p-6 shadow-lg">{children}</section>;
 export const PanelHeader=({children}:{children:ReactNode})=>
- <div className="flex justify-between items-center gap-2 flex-wrap">{children}</div>;
+ <div className="flex justify-between items-start gap-3 flex-wrap">{children}</div>;
