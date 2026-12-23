@@ -3,7 +3,7 @@ import type { HtmlDocument } from '../HtmlDocument';
 import type { Issue } from '../types';
 export class TypographyRule extends AuditRule{
  check(doc:HtmlDocument):Issue[]{
-  if(!doc.hasArabic) return []; const issues:Issue[]=[];
+  if(!doc.hasArabic&&doc.kind!=='css') return []; const issues:Issue[]=[];
   const spacing=doc.html.match(/letter-spacing\s*:\s*(?!0(?:px|em|rem)?\b)[^;}"']+/i);
   if(spacing) issues.push({id:'letter-spacing',severity:'error',title:'letter-spacing breaks Arabic joining',titleAr:'تباعد الحروف يكسر اتصال الحروف العربية',detail:'Arabic is a cursive script; letter-spacing disconnects joined letters and makes words unreadable.',fix:'Remove letter-spacing from Arabic text (keep it only on Latin labels).',snippet:spacing[0]});
   if(/text-transform\s*:\s*uppercase/i.test(doc.html))

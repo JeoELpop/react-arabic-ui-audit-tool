@@ -10,6 +10,6 @@ export function detectKind(name:string,content=''):SourceKind{
  if(['jsx','tsx','js','ts','mjs'].includes(ext))return 'jsx';
  if(['css','scss','sass','less'].includes(ext))return 'css';
  if(/className\s*=|htmlFor\s*=|from\s+['"]react['"]|export\s+default\s+function/.test(content))return 'jsx';
- if(/^\s*[.#@][\w-]+[^<]*\{[^}]*:[^}]*\}/m.test(content)&&!/<[a-z]/i.test(content))return 'css';
+ if(!/<[a-zA-Z][\w-]*[\s>]/.test(content)&&/[.#@*:][^{]*\{[^}]*:[^}]*\}/.test(content))return 'css';
  return 'html';
 }

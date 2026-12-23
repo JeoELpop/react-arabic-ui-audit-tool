@@ -5,15 +5,17 @@ const TW=/\b(?:(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r)-
 export class ReactRule extends AuditRule{
  check(doc:HtmlDocument):Issue[]{
   const issues:Issue[]=[]; const src=doc.html;
-  TW.lastIndex=0; const tw=[...src.matchAll(TW)].map(m=>m[0]).filter(c=>!/^(left|right)-auto$/.test(c));
+  const classes=[...src.matchAll(/\bclass(?:Name)?\s*=\s*(?:["'`]([^"'`]*)["'`]|\{([^}]*)\})/g)]
+   .map(m=>(m[1]??m[2]??'').replace(/["'`]/g,' ')).join(' ');
+  TW.lastIndex=0; const tw=[...classes.matchAll(TW)].map(m=>m[0]).filter(c=>!/^(left|right)-auto$/.test(c));
   if(tw.length)issues.push({id:'tailwind-physical',severity:'warning',title:`${tw.length} physical Tailwind class(es)`,titleAr:'كلاسات Tailwind فيزيائية بدل المنطقية',detail:'ml/mr/pl/pr/left/right/text-left do not flip in RTL.',fix:'Use ms-/me-/ps-/pe-/start-/end-/text-start/text-end/border-s/border-e/rounded-s/rounded-e.',snippet:[...new Set(tw)].slice(0,6).join(' ')});
-  if(/\bspace-x-/.test(src)&&!/rtl:space-x-reverse|space-x-reverse/.test(src))
-   issues.push({id:'tailwind-space-x',severity:'warning',title:'space-x without RTL reverse',titleAr:'space-x بدون عكس RTL',detail:'space-x adds left margin; in RTL spacing lands on the wrong side.',fix:'Add rtl:space-x-reverse, or prefer gap-* with flex/grid.',snippet:src.match(/\S*space-x-\S*/)?.[0]});
-  if(/\bdivide-x\b/.test(src)&&!/rtl:divide-x-reverse/.test(src))
+  if(/\bspace-x-/.test(classes)&&!/rtl:space-x-reverse|space-x-reverse/.test(classes))
+   issues.push({id:'tailwind-space-x',severity:'warning',title:'space-x without RTL reverse',titleAr:'space-x بدون عكس RTL',detail:'space-x adds left margin; in RTL spacing lands on the wrong side.',fix:'Add rtl:space-x-reverse, or prefer gap-* with flex/grid.',snippet:classes.match(/\S*space-x-\S*/)?.[0]});
+  if(/\bdivide-x\b/.test(classes)&&!/rtl:divide-x-reverse/.test(classes))
    issues.push({id:'tailwind-divide-x',severity:'info',title:'divide-x may need RTL reverse',titleAr:'divide-x قد يحتاج عكس RTL',detail:'divide-x borders are physical.',fix:'Add rtl:divide-x-reverse.'});
-  if(/\btracking-(?!normal\b)[a-z0-9[\].-]+/.test(src)&&doc.hasArabic)
-   issues.push({id:'tailwind-tracking',severity:'error',title:'tracking-* breaks Arabic joining',titleAr:'tracking يكسر اتصال الحروف العربية',detail:'Tailwind tracking is letter-spacing; Arabic letters disconnect.',fix:'Remove tracking-* from Arabic text; use tracking-normal.',snippet:src.match(/\S*tracking-\S*/)?.[0]});
-  if(/\buppercase\b/.test(src)&&doc.hasArabic)
+  if(/\btracking-(?!normal\b)[a-z0-9[\].-]+/.test(classes)&&(doc.hasArabic||doc.kind==='jsx'))
+   issues.push({id:'tailwind-tracking',severity:'error',title:'tracking-* breaks Arabic joining',titleAr:'tracking يكسر اتصال الحروف العربية',detail:'Tailwind tracking is letter-spacing; Arabic letters disconnect.',fix:'Remove tracking-* from Arabic text; use tracking-normal.',snippet:classes.match(/\S*tracking-\S*/)?.[0]});
+  if(/\buppercase\b/.test(classes)&&doc.hasArabic)
    issues.push({id:'tailwind-uppercase',severity:'warning',title:'uppercase class with Arabic',titleAr:'كلاس uppercase مع العربية',detail:'Arabic has no letter case.',fix:'Scope uppercase to Latin labels only.'});
   if(doc.kind==='jsx'){
    if(/\sclass\s*=/.test(src))issues.push({id:'jsx-class',severity:'error',title:'class instead of className',titleAr:'استخدام class بدل className',detail:'React ignores/warns on class; styles may not apply.',fix:'Rename class to className.',snippet:src.match(/<[^>]*\sclass\s*=[^>]*>/)?.[0]});

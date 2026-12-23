@@ -18,9 +18,9 @@ export class AuditEngine{
   const all=files.map(f=>f.content).join('\n');
   return {score:this.scorer.score(issues,!all.trim()),issues,stats:{
    arabicChars:sum(d=>d.arabicChars),latinChars:sum(d=>d.latinChars),
-   elements:(all.match(/<[a-z][^>]*>/gi)??[]).length,
+   elements:(all.match(/<[A-Za-z][^>]*>/g)??[]).length,
    images:sum(d=>d.tags('img').length),
-   inputs:sum(d=>d.tags('input').filter(t=>!/type\s*=\s*["']?(hidden|submit|button)/i.test(t)).length),
+   inputs:sum(d=>d.tags('input').filter(t=>!/type\s*=\s*\{?\s*["'](hidden|submit|button|image|reset)["']/i.test(t)).length),
    buttons:(all.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi)??[]).length,
    files:files.length}};
  }

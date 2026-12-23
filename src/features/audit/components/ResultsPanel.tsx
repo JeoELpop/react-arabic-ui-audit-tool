@@ -5,14 +5,19 @@ import type { AuditResult } from '../types';
 import { IssueCard } from './IssueCard';
 export function ResultsPanel({result,hasInput}:{result:AuditResult;hasInput:boolean}){
  const [copied,setCopied]=useState(false);
- const copy=async()=>{await navigator.clipboard.writeText(auditService.reportMarkdown(result));
+ const [copyFailed,setCopyFailed]=useState(false);
+ const copy=async()=>{const text=auditService.reportMarkdown(result);
+  try{await navigator.clipboard.writeText(text);}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+   ta.select();const ok=document.execCommand('copy');ta.remove();
+   if(!ok){setCopyFailed(true);setTimeout(()=>setCopyFailed(false),3000);return;}}
   setCopied(true); setTimeout(()=>setCopied(false),2000);};
  const s=result.stats;
  const stats:[string,number][]=[['حروف عربية',s.arabicChars],['حروف لاتينية',s.latinChars],['عناصر',s.elements],['صور',s.images],['حقول',s.inputs],['أزرار',s.buttons],['ملفات',s.files]];
  const tone=result.score>=90?'text-success':result.score>=60?'text-warning':'text-error';
  return <Panel>
   <PanelHeader><SectionTitle>نتيجة التدقيق</SectionTitle>
-   <Button onClick={copy}>{copied?'اتنسخ ✓':'نسخ التقرير'}</Button></PanelHeader>
+   <Button onClick={copy}>{copyFailed?'النسخ فشل — جرّب تاني':copied?'اتنسخ ✓':'نسخ التقرير'}</Button></PanelHeader>
   <div className="flex items-center gap-5 mt-4 bg-surface-muted border border-border rounded-panel p-5">
    <div aria-label={`score ${result.score}`} className="text-center shrink-0">
     <strong className={`text-6xl leading-none ${tone}`}>{result.score}</strong>

@@ -85,3 +85,27 @@ describe('auditHtml', () => {
     expect(r.issues.some(i=>i.file==='styles.css'&&i.id==='physical-css')).toBe(true);
   });
 });
+
+describe('QA regressions', () => {
+  it('JSX code identifiers do not trigger bidi', () => {
+    const good = `export default function C(){return <section lang="ar" dir="rtl" className="ms-4 text-start"><h1>مرحباً بالعالم</h1></section>}`;
+    expect(ids(good)).not.toContain('bidi');
+    expect(auditHtml(good).score).toBe(100);
+  });
+  it('hidden JSX inputs and wrapped labels are accepted', () => {
+    const found = ids(`export default function C(){return <form dir="rtl"><h1>مرحبا</h1><input type={"hidden"} /><label>بحث <input type="text" /></label></form>}`);
+    expect(found).not.toContain('input-label');
+  });
+  it('CSS without Arabic still flags letter-spacing and font', () => {
+    const found = ids('.card{margin-left:8px;letter-spacing:2px;font-family:Arial}');
+    expect(found).toEqual(expect.arrayContaining(['physical-css','letter-spacing','font']));
+  });
+  it('Tailwind words in visible text are not classes', () => {
+    const found = ids('<div dir="rtl" lang="ar"><p>مرحبا uppercase ml-4</p></div>');
+    expect(found).not.toContain('tailwind-physical');
+    expect(found).not.toContain('tailwind-uppercase');
+  });
+  it('CSS comments and custom properties are not physical CSS', () => {
+    expect(ids('/* margin-left:8px */ .x{--left:4px;margin-inline-start:8px}')).not.toContain('physical-css');
+  });
+});
