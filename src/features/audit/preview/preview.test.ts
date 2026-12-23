@@ -69,4 +69,15 @@ describe('PreviewService', () => {
     expect(css).not.toContain('javascript:');
     expect(css).not.toContain('</style>');
   });
+  it('blocks external preview requests and escapes the exact Tailwind style-breakout payload', async () => {
+    const payload = 'export default function C(){return <div className={`w-[1px}</style><svg/onload=document.body.dataset.pwn=1><style>]`}>x</div>}';
+    const doc = await svc.reactDoc(payload);
+    expect(doc).toContain("img-src data: blob:");
+    expect(doc).toContain("font-src data:");
+    expect(doc).toContain("media-src 'none'");
+    expect(doc).toContain("connect-src 'none'");
+    const style = doc.match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
+    expect(style).toContain('<\\/style');
+    expect(style).not.toMatch(/<\/style/i);
+  });
 });

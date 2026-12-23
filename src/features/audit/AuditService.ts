@@ -7,5 +7,6 @@ export class AuditService{
  auditFiles(files:import('./types').SourceFile[]){return this.engine.auditFiles(files)}
  markdown(html:string){return this.reports.toMarkdown(this.audit(html))}
  reportMarkdown(result:ReturnType<AuditEngine['audit']>){return this.reports.toMarkdown(result)}
+ reportJson(result:ReturnType<AuditEngine['audit']>,sourceFiles:string[]=[]){return this.reports.toJson(result,sourceFiles)}
 }
 export const auditService=new AuditService();

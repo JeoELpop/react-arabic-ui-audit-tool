@@ -3,7 +3,7 @@ import { REACT_RUNTIME, transpileReact } from './reactPreview';
 import { tailwindCssFor } from './tailwindCss';
 
 const BASE_CSS = `*{box-sizing:border-box}body{margin:0;padding:16px;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#fff;color:#0f172a;line-height:1.7}img{max-width:100%}input,button,select,textarea{font:inherit}`;
-const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https: http:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
+const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; navigate-to 'none'">`;
 const escHtml = (s: string) => s.replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]!));
 
 export function sanitizeCss(css: string): string {
@@ -54,7 +54,7 @@ export class PreviewService {
   }
   async reactDoc(source: string, extraCss = ''): Promise<string> {
     const js = await transpileReact(source);
-    const css = `${BASE_CSS}\n${tailwindCssFor(source)}\n${sanitizeCss(extraCss)}`;
+    const css = `${BASE_CSS}\n${sanitizeCss(tailwindCssFor(source))}\n${sanitizeCss(extraCss)}`;
     const safeJs = js.replace(/<\/script/gi, '<\\/script');
     return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">${CSP}<style>${css}</style></head><body><div id="root"></div><script>${REACT_RUNTIME}\n${safeJs}<\/script></body></html>`;
   }

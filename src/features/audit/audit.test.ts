@@ -113,4 +113,40 @@ describe('QA regressions', () => {
   it('CSS comments and custom properties are not physical CSS', () => {
     expect(ids('/* margin-left:8px */ .x{--left:4px;margin-inline-start:8px}')).not.toContain('physical-css');
   });
+  it('does not let one duplicate input tag inherit another input label', () => {
+    const found = ids('<div dir="rtl">بحث<label>بحث<input type="text"></label><input type="text"></div>');
+    expect(found).toContain('input-label');
+  });
+  it('keeps reporting unisolated Latin runs when another run uses bdi', () => {
+    expect(ids('<p dir="rtl">اشتري <bdi>iPhone</bdi> الآن وSKU123</p>')).toContain('bidi');
+    expect(ids('<p dir="rtl">اشتري <bdi>iPhone</bdi> الآن</p>')).not.toContain('bidi');
+  });
+  it('checks wrapper content outside recognized sentence elements but ignores English-only content', () => {
+    expect(ids('<div><p>مرحبا</p><span>iPhone</span></div>')).toContain('bidi');
+    expect(ids('<div><p>مرحبا</p><span lang="en">SALE</span></div>')).not.toContain('bidi');
+    expect(ids('<div lang="en"><p lang="ar">مرحبا</p><span>iPhone</span></div>')).toContain('bidi');
+  });
+  it('does not flag letter spacing scoped to an explicitly English-only span', () => {
+    const code = '<div dir="rtl" lang="ar"><span lang="en" style="letter-spacing:2px">SALE</span><p>مرحبا</p></div>';
+    expect(ids(code)).not.toContain('letter-spacing');
+    expect(ids('<p dir="rtl" style="letter-spacing:2px">مرحبا</p>')).toContain('letter-spacing');
+  });
+  it('checks textarea and select labels while accepting explicitly labelled controls', () => {
+    const labelled = ids('<form><label for="notes">Notes</label><textarea id="notes"></textarea><label for="city">City</label><select id="city"></select><label>Other notes<textarea></textarea></label></form>');
+    expect(auditHtml('<form><textarea></textarea><select></select></form>').issues.filter((issue) => issue.id === 'input-label')).toHaveLength(2);
+    expect(labelled).not.toContain('input-label');
+  });
+  it('recognizes JSX camelCase letterSpacing and textTransform', () => {
+    const found = ids(`export default function C(){return <div dir="rtl"><p style={{letterSpacing:'2px',textTransform:'uppercase'}}>مرحبا</p></div>}`);
+    expect(found).toEqual(expect.arrayContaining(['letter-spacing', 'uppercase']));
+  });
+  it('does not report safe rtl/ltr Tailwind physical variants and flags physical rounded corners', () => {
+    const found = ids('<div dir="rtl" class="rtl:mr-4 ltr:ml-4 rounded-tl-lg rounded-br-md">مرحبا</div>');
+    expect(found).toContain('tailwind-physical');
+    expect(auditHtml('<div dir="rtl" class="rtl:mr-4 ltr:ml-4">مرحبا</div>').issues.map((i) => i.id)).not.toContain('tailwind-physical');
+  });
+  it('includes the affected filename in multi-file Markdown reports', () => {
+    const result = auditService.auditFiles([{ name: 'Card.tsx', kind: 'jsx', content: SAMPLE_REACT_BAD }]);
+    expect(auditService.reportMarkdown(result)).toContain('Card.tsx');
+  });
 });
