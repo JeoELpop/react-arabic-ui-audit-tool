@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { auditHtml, reportMarkdown, SAMPLE_BAD, SAMPLE_GOOD } from './index';
+import { auditHtml, reportMarkdown, SAMPLE_BAD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from './index';
+import { auditService } from './AuditService';
 
 const ids = (html: string) => auditHtml(html).issues.map((i) => i.id);
 
@@ -58,5 +59,29 @@ describe('auditHtml', () => {
   it('handles empty input', () => {
     expect(auditHtml('').score).toBe(0);
     expect(auditHtml('   ').issues).toHaveLength(0);
+  });
+
+  it('flags Tailwind physical classes and tracking in JSX', () => {
+    const found = ids(SAMPLE_REACT_BAD);
+    expect(found).toContain('tailwind-physical');
+    expect(found).toContain('tailwind-tracking');
+    expect(found).toContain('tailwind-space-x');
+    expect(found).toContain('jsx-dir');
+  });
+  it('accepts logical Tailwind JSX', () => {
+    const found = ids(SAMPLE_REACT_GOOD);
+    expect(found).not.toContain('tailwind-physical');
+    expect(found).not.toContain('jsx-dir');
+    expect(found).not.toContain('input-label');
+  });
+  it('audits multiple uploaded files with file attribution', () => {
+    const r = auditService.auditFiles([
+      {name:'Card.tsx',kind:'jsx',content:SAMPLE_REACT_BAD},
+      {name:'styles.css',kind:'css',content:'.x{margin-left:8px;text-align:left}'},
+      {name:'index.html',kind:'html',content:'<html lang="ar" dir="rtl"><body>مرحبا</body></html>'},
+    ]);
+    expect(r.stats.files).toBe(3);
+    expect(r.issues.some(i=>i.file==='Card.tsx')).toBe(true);
+    expect(r.issues.some(i=>i.file==='styles.css'&&i.id==='physical-css')).toBe(true);
   });
 });

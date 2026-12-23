@@ -1,6 +1,6 @@
 # React Arabic UI Audit Tool
 
-Paste HTML and instantly audit Arabic / RTL user-interface problems — in the browser, no backend.
+Paste or upload HTML, React JSX/TSX, CSS/Tailwind files (multiple, drag & drop) and instantly audit Arabic / RTL user-interface problems — in the browser, no backend.
 
 **[العربية](#العربية)** · Built with React 19 + TypeScript + Vite + Tailwind CSS.
 
@@ -12,6 +12,7 @@ Paste HTML and instantly audit Arabic / RTL user-interface problems — in the b
 - Mixed Arabic/Latin text without bidi isolation (`<bdi>`)
 - Arabic-capable font stacks and line-height for diacritics
 - Images without `alt`, inputs without labels (placeholder ≠ label), icon buttons without names
+- Tailwind physical classes (`ml-`, `text-left`, `space-x` without `rtl:space-x-reverse`, `tracking-*`), JSX `class`/`for` instead of `className`/`htmlFor`, physical inline styles
 - Mixed numeral systems (123 vs ١٢٣) and directional icons that should mirror in RTL
 
 Each finding is scored (error / warning / info), explained in Arabic and English with a concrete fix,

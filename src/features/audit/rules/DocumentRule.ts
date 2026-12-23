@@ -10,9 +10,9 @@ export class DocumentRule extends AuditRule{
    const dir=doc.attr(htmlTag,'dir');
    if(!dir||dir.toLowerCase()!=='rtl') issues.push({id:'dir',severity:'error',title:'Missing dir="rtl"',titleAr:'غياب dir="rtl"',detail:'Without dir="rtl" layout, alignment and punctuation order default to LTR.',fix:'Add dir="rtl" to <html> or the Arabic root element.',snippet:htmlTag});
   }
-  if(!htmlTag&&doc.hasArabic&&!/\bdir\s*=\s*["']?rtl/i.test(doc.html))
+  if(doc.kind==='html'&&!htmlTag&&doc.hasArabic&&!/\bdir\s*=\s*["']?rtl/i.test(doc.html))
    issues.push({id:'fragment-dir',severity:'warning',title:'Fragment has no dir="rtl"',titleAr:'المقتطف بدون dir="rtl"',detail:'This fragment contains Arabic but declares no direction; it will inherit LTR from a host page.',fix:'Wrap it in an element with dir="rtl" lang="ar", or confirm the host page already sets both.'});
-  if(!doc.hasArabic&&!doc.isEmpty)
+  if(doc.kind!=='css'&&!doc.hasArabic&&!doc.isEmpty)
    issues.push({id:'no-arabic',severity:'info',title:'No Arabic text found',titleAr:'لا يوجد نص عربي',detail:'Nothing Arabic to audit yet — paste Arabic UI markup or load a sample.',fix:'Paste HTML containing Arabic text.'});
   return issues;
  }

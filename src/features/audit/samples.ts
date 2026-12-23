@@ -15,3 +15,25 @@ export const SAMPLE_GOOD = `<section lang="ar" dir="rtl" style="text-align:start
   <input id="search" type="text" placeholder="مثال: هاتف">
   <button aria-label="التالي">التالي</button>
 </section>`;
+
+export const SAMPLE_REACT_BAD = `export default function Card(){
+ return <div className="ml-4 pl-2 text-left tracking-wide uppercase">
+  <h1>مرحباً بك في المتجر</h1>
+  <p>السعر 1500 جنيه لمنتج iPhone 15 Pro</p>
+  <img src="/phone.jpg" />
+  <input placeholder="ابحث عن منتج" />
+  <div className="flex space-x-4"><span>التالي</span><span>السابق</span></div>
+ </div>;
+}`;
+export const SAMPLE_REACT_GOOD = `export default function Card(){
+ return <section lang="ar" dir="rtl" className="ms-4 ps-2 text-start">
+  <h1>مرحباً بك في المتجر</h1>
+  <p>السعر 1500 جنيه لمنتج <bdi>iPhone 15 Pro</bdi></p>
+  <img src="/phone.jpg" alt="صورة الهاتف" />
+  <label htmlFor="search">ابحث عن منتج</label>
+  <input id="search" placeholder="مثال: هاتف" />
+  <div className="flex gap-4"><span>التالي</span><span>السابق</span></div>
+ </section>;
+}`;
+export const SAMPLE_CSS_BAD = `.card{margin-left:24px;padding-right:16px;text-align:left;letter-spacing:2px;font-family:Arial}
+.title{float:right}`;

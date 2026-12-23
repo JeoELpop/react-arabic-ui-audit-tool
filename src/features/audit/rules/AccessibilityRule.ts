@@ -7,7 +7,7 @@ export class AccessibilityRule extends AuditRule{
   const noAlt=doc.tags('img').filter(t=>doc.attr(t,'alt')===null);
   if(noAlt.length) issues.push({id:'img-alt',severity:'error',title:`${noAlt.length} image(s) without alt`,titleAr:'صور بدون نص بديل',detail:'Images need alt text (in the page language) or alt="" when purely decorative.',fix:'Add descriptive Arabic alt text, or alt="" for decoration.',snippet:noAlt[0]});
   const inputs=doc.tags('input').filter(t=>!/type\s*=\s*["']?(hidden|submit|button)/i.test(t));
-  const labelFors=new Set((doc.html.match(/<label\b[^>]*\bfor\s*=\s*["']([^"']+)["']/gi)??[]).map(l=>l.match(/\bfor\s*=\s*["']([^"']+)["']/i)?.[1]));
+  const labelFors=new Set([...doc.html.matchAll(/<label\b[^>]*\b(?:for|htmlFor)\s*=\s*(?:["']([^"']+)["']|\{\s*["']([^"']+)["']\s*\})/gi)].map(m=>m[1]??m[2]));
   for(const input of inputs){
    const id=doc.attr(input,'id');
    const labelled=(id&&labelFors.has(id))||doc.attr(input,'aria-label')||doc.attr(input,'aria-labelledby');

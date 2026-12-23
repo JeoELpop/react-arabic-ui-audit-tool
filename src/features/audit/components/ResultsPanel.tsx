@@ -8,7 +8,7 @@ export function ResultsPanel({result,hasInput}:{result:AuditResult;hasInput:bool
  const copy=async()=>{await navigator.clipboard.writeText(auditService.reportMarkdown(result));
   setCopied(true); setTimeout(()=>setCopied(false),2000);};
  const s=result.stats;
- const stats:[string,number][]=[['حروف عربية',s.arabicChars],['حروف لاتينية',s.latinChars],['عناصر',s.elements],['صور',s.images],['حقول',s.inputs],['أزرار',s.buttons]];
+ const stats:[string,number][]=[['حروف عربية',s.arabicChars],['حروف لاتينية',s.latinChars],['عناصر',s.elements],['صور',s.images],['حقول',s.inputs],['أزرار',s.buttons],['ملفات',s.files]];
  const tone=result.score>=90?'text-success':result.score>=60?'text-warning':'text-error';
  return <Panel>
   <PanelHeader><SectionTitle>نتيجة التدقيق</SectionTitle>
@@ -28,7 +28,7 @@ export function ResultsPanel({result,hasInput}:{result:AuditResult;hasInput:bool
     <div className="text-small text-muted">{label}</div></div>)}
   </div>
   {result.issues.length===0&&hasInput&&<p className="text-success text-lg mt-4">لا توجد مشاكل. ✅</p>}
-  {!hasInput&&<p className="text-muted mt-4">الصق HTML في المحرر عشان تبدأ الفحص.</p>}
+  {!hasInput&&<p className="text-muted mt-4">الصق كود أو ارفع ملفات عشان تبدأ الفحص.</p>}
   <ul className="list-none p-0 grid gap-3 mt-4">
    {result.issues.map((issue,i)=><IssueCard key={`${issue.id}-${i}`} issue={issue} index={i}/>)}
   </ul>
