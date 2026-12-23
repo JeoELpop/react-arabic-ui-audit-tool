@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { auditHtml, reportMarkdown, SAMPLE_BAD, SAMPLE_GOOD } from './index';
+
+const ids = (html: string) => auditHtml(html).issues.map((i) => i.id);
+
+describe('auditHtml', () => {
+  it('flags missing lang/dir on a full Arabic document', () => {
+    expect(ids('<html><body><p>مرحبا</p></body></html>')).toEqual(
+      expect.arrayContaining(['lang', 'dir']));
+  });
+
+  it('accepts a correct Arabic document shell', () => {
+    const r = auditHtml('<html lang="ar" dir="rtl"><body><p>مرحبا بالعالم</p></body></html>');
+    expect(r.issues.filter((i) => i.severity === 'error')).toHaveLength(0);
+    expect(r.score).toBeGreaterThan(90);
+  });
+
+  it('flags letter-spacing that disconnects Arabic letters', () => {
+    expect(ids('<p dir="rtl" style="letter-spacing:2px">مرحبا</p>')).toContain('letter-spacing');
+    expect(ids('<p dir="rtl" style="letter-spacing:0">مرحبا</p>')).not.toContain('letter-spacing');
+  });
+
+  it('flags physical CSS properties', () => {
+    expect(ids('<div dir="rtl" style="margin-left:8px;text-align:left">نص عربي</div>'))
+      .toContain('physical-css');
+    expect(ids('<div dir="rtl" style="margin-inline-start:8px;text-align:start">نص عربي</div>'))
+      .not.toContain('physical-css');
+  });
+
+  it('flags images without alt and inputs without labels', () => {
+    const found = ids('<div dir="rtl">بحث <img src="a.jpg"><input placeholder="ابحث"></div>');
+    expect(found).toContain('img-alt');
+    expect(found).toContain('input-label');
+  });
+
+  it('accepts labelled inputs and alt text', () => {
+    const found = ids('<div dir="rtl"><label for="q">بحث</label><input id="q"><img src="a.jpg" alt="صورة"></div>');
+    expect(found).not.toContain('input-label');
+    expect(found).not.toContain('img-alt');
+  });
+
+  it('warns on mixed-direction text without bidi isolation', () => {
+    expect(ids('<p dir="rtl">اشتري iPhone الآن</p>')).toContain('bidi');
+    expect(ids('<p dir="rtl">اشتري <bdi>iPhone</bdi> الآن</p>')).not.toContain('bidi');
+  });
+
+  it('scores the bad sample far below the good sample', () => {
+    expect(auditHtml(SAMPLE_BAD).score).toBeLessThan(50);
+    expect(auditHtml(SAMPLE_GOOD).score).toBeGreaterThan(90);
+  });
+
+  it('reports stats and builds a markdown report', () => {
+    const r = auditHtml(SAMPLE_GOOD);
+    expect(r.stats.arabicChars).toBeGreaterThan(0);
+    expect(reportMarkdown(r)).toContain(`score ${r.score}/100`);
+  });
+
+  it('handles empty input', () => {
+    expect(auditHtml('').score).toBe(0);
+    expect(auditHtml('   ').issues).toHaveLength(0);
+  });
+});

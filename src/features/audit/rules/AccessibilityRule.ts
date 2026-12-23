@@ -1,0 +1,21 @@
+import { AuditRule } from './AuditRule';
+import { HtmlDocument } from '../HtmlDocument';
+import type { Issue } from '../types';
+export class AccessibilityRule extends AuditRule{
+ check(doc:HtmlDocument):Issue[]{
+  const issues:Issue[]=[];
+  const noAlt=doc.tags('img').filter(t=>doc.attr(t,'alt')===null);
+  if(noAlt.length) issues.push({id:'img-alt',severity:'error',title:`${noAlt.length} image(s) without alt`,titleAr:'صور بدون نص بديل',detail:'Images need alt text (in the page language) or alt="" when purely decorative.',fix:'Add descriptive Arabic alt text, or alt="" for decoration.',snippet:noAlt[0]});
+  const inputs=doc.tags('input').filter(t=>!/type\s*=\s*["']?(hidden|submit|button)/i.test(t));
+  const labelFors=new Set((doc.html.match(/<label\b[^>]*\bfor\s*=\s*["']([^"']+)["']/gi)??[]).map(l=>l.match(/\bfor\s*=\s*["']([^"']+)["']/i)?.[1]));
+  for(const input of inputs){
+   const id=doc.attr(input,'id');
+   const labelled=(id&&labelFors.has(id))||doc.attr(input,'aria-label')||doc.attr(input,'aria-labelledby');
+   if(!labelled) issues.push({id:'input-label',severity:'error',title:'Input without a label',titleAr:'حقل إدخال بدون عنوان',detail:'A placeholder is not a label: it disappears while typing and is unreliable for screen readers.',fix:'Add a visible <label for="…"> linked to the input id.',snippet:input});
+  }
+  const buttons=doc.html.match(/<button\b[^>]*>[\s\S]*?<\/button>/gi)??[];
+  const empty=buttons.filter(b=>!HtmlDocument.textOf(b).trim()&&!/aria-label|title\s*=/i.test(b));
+  if(empty.length) issues.push({id:'button-name',severity:'error',title:`${empty.length} button(s) with no accessible name`,titleAr:'أزرار بدون اسم مفهوم لقارئ الشاشة',detail:'Icon-only buttons need an aria-label in the UI language.',fix:'Add aria-label="…" (Arabic) to icon-only buttons.'});
+  return issues;
+ }
+}

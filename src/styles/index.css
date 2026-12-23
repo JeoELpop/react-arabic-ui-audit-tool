@@ -1,0 +1,2 @@
+@import "../design-system/theme.css";
+@layer base { body { @apply m-0 bg-bg text-text font-sans; } }
