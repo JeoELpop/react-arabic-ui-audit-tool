@@ -37,3 +37,5 @@ export const SAMPLE_REACT_GOOD = `export default function Card(){
 }`;
 export const SAMPLE_CSS_BAD = `.card{margin-left:24px;padding-right:16px;text-align:left;letter-spacing:2px;font-family:Arial}
 .title{float:right}`;
+export const SAMPLE_CSS_GOOD = `.card{margin-inline-start:24px;padding-inline-end:16px;text-align:start;font-family:'IBM Plex Sans Arabic',system-ui;line-height:1.7}
+.title{float:inline-start}`;

@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { Button, Panel, PanelHeader, SectionTitle, SubTitle } from '../../../components/ui';
-import { SAMPLE_BAD, SAMPLE_CSS_BAD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from '../samples';
+import { SAMPLE_BAD, SAMPLE_CSS_BAD, SAMPLE_CSS_GOOD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from '../samples';
 import { detectKind, type SourceFile } from '../types';
 export const MAX_CHARS = 200_000;
 const ACCEPT='.html,.htm,.jsx,.tsx,.js,.ts,.css,.scss';
@@ -29,10 +29,11 @@ export function EditorPanel({html,onChange,files,onFiles}:Props){
    <p className="text-small text-muted">الصق HTML أو JSX/TSX أو CSS/Tailwind، أو ارفع ملفات — الفحص فوري.</p></div>
    <div className="flex gap-2 flex-wrap">
     <Button onClick={()=>{onFiles([]);onChange(SAMPLE_BAD);}}>HTML فيه مشاكل</Button>
+    <Button onClick={()=>{onFiles([]);onChange(SAMPLE_GOOD);}}>HTML سليم</Button>
     <Button onClick={()=>{onFiles([]);onChange(SAMPLE_REACT_BAD);}}>React فيه مشاكل</Button>
     <Button onClick={()=>{onFiles([]);onChange(SAMPLE_REACT_GOOD);}}>React سليم</Button>
     <Button onClick={()=>{onFiles([]);onChange(SAMPLE_CSS_BAD);}}>CSS فيه مشاكل</Button>
-    <Button onClick={()=>{onFiles([]);onChange(SAMPLE_GOOD);}}>HTML سليم</Button>
+    <Button onClick={()=>{onFiles([]);onChange(SAMPLE_CSS_GOOD);}}>CSS سليم</Button>
     <Button onClick={()=>{onFiles([]);onChange('');}}>مسح</Button>
    </div></PanelHeader>
   <div onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={drop}

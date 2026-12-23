@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { auditHtml, reportMarkdown, SAMPLE_BAD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from './index';
+import { auditHtml, reportMarkdown, SAMPLE_BAD, SAMPLE_CSS_BAD, SAMPLE_CSS_GOOD, SAMPLE_GOOD, SAMPLE_REACT_BAD, SAMPLE_REACT_GOOD } from './index';
 import { auditService } from './AuditService';
 
 const ids = (html: string) => auditHtml(html).issues.map((i) => i.id);
@@ -67,6 +67,11 @@ describe('auditHtml', () => {
     expect(found).toContain('tailwind-tracking');
     expect(found).toContain('tailwind-space-x');
     expect(found).toContain('jsx-dir');
+  });
+  it('scores CSS samples as bad vs good pair', () => {
+    expect(auditHtml(SAMPLE_CSS_BAD).score).toBeLessThan(90);
+    expect(auditHtml(SAMPLE_CSS_GOOD).score).toBe(100);
+    expect(auditHtml(SAMPLE_CSS_GOOD).issues).toHaveLength(0);
   });
   it('accepts logical Tailwind JSX', () => {
     const found = ids(SAMPLE_REACT_GOOD);
